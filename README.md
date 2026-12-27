@@ -57,3 +57,49 @@ MailQueue aims to address these challenges through a reusable, reliable and scal
 | Database | PostgreSQL, SQLAlchemy, Alembic |
 | Messaging | Redis, Celery |
 | Authentication | JWT, Argon
+
+## Current Implementation
+
+### User Registration
+
+- User registration REST API with FastAPI.
+- PostgreSQL persistence using asynchronous SQLAlchemy.
+- Version-controlled database migrations using Alembic.
+- Secure password hashing using Argon2id.
+- Pydantic request validation and input normalization.
+- Repository and service layer architecture.
+- Database-level duplicate email protection.
+- Centralized exception handling and request ID tracking.
+- React registration page with React Hook Form and Zod.
+- Route-level lazy loading and production build optimization.
+
+### Testing and Code Quality
+
+- Password hashing and schema validation unit tests.
+- Registration API integration tests.
+- Concurrent duplicate registration testing.
+- Database persistence and password confidentiality verification.
+- Isolated PostgreSQL test database.
+- Pytest coverage reporting.
+- Ruff linting and formatting.
+- ESLint and TypeScript build validation.
+
+## Running Backend Tests
+
+```bash
+cd backend
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+pytest -v
+```
+
+### Code Coverage
+
+```bash
+pytest --cov=app --cov-branch --cov-report=term-missing
+```
+
+Integration tests require a running PostgreSQL
+instance and a dedicated, migrated mailqueue_test
+database configured through TEST_DATABASE_URL.
