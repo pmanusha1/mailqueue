@@ -13,7 +13,13 @@ from sqlalchemy.ext.asyncio import (
 from app.core.config import settings
 from app.db.session import get_db
 from app.main import app
-from app.modules.auth.model import User
+from app.modules.auth.model import RefreshSession, User
+
+
+async def clean_database(session: AsyncSession) -> None:
+    await session.execute(delete(RefreshSession))
+    await session.execute(delete(User))
+    await session.commit()
 
 
 @pytest.fixture
@@ -41,9 +47,9 @@ async def client() -> AsyncGenerator[AsyncClient, None]:
             yield session
 
     try:
+        # Setup: Clean database before each test
         async with test_session_factory() as session:
-            await session.execute(delete(User))
-            await session.commit()
+            await clean_database(session)
 
         app.dependency_overrides[get_db] = override_get_db
 
@@ -59,9 +65,9 @@ async def client() -> AsyncGenerator[AsyncClient, None]:
         app.dependency_overrides.pop(get_db, None)
 
         try:
+            # Teardown: Clean database after each test
             async with test_session_factory() as session:
-                await session.execute(delete(User))
-                await session.commit()
+                await clean_database(session)
         finally:
             await test_engine.dispose()
 
